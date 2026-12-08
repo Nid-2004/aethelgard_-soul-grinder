@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="th">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Aethelgard: Soul Grinder — Anime Dark Fantasy 2D RPG</title>
+    <meta name="description" content="Aethelgard: Soul Grinder — Anime Dark Fantasy 2D RPG featuring 13 Classes, Gender Outfits, 4-Slot Skill Deck & Runes, 600 Stages, Deep Talent Tree, Mining & Crafting, Abyss Tower, and Rebirth." />
+    <meta property="og:title" content="Aethelgard: Soul Grinder — Anime Dark Fantasy 2D RPG" />
+    <meta property="og:description" content="Aethelgard: Soul Grinder — Anime Dark Fantasy 2D RPG featuring 13 Classes, Gender Outfits, 4-Slot Skill Deck & Runes, 600 Stages, Deep Talent Tree, Mining & Crafting, Abyss Tower, and Rebirth." />
+    <meta property="og:type" content="website" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=JetBrains+Mono:wght@500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&family=Outfit:wght@500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="top-hud">
+        <div class="brand-zone">
+          <span class="brand-title">AETHELGARD: SOUL GRINDER</span>
+          <div class="brand-sub-row">
+            <span class="brand-hero-name" id="hudHeroTitle">ผู้ฝึกหัด (Novice) · ♂ · Lv.1</span>
+            <button type="button" id="btnHudClassAdvance" class="btn btn-primary btn-xs" hidden>เปลี่ยนอาชีพ!</button>
+          </div>
+        </div>
+
+        <div class="hud-bars-zone">
+          <div class="hud-bar-item">
+            <div class="hud-level-row">
+              <span class="hud-bar-label hp-label">HP</span>
+              <span class="hud-exp-text tabular-nums" id="hudHpText">170 / 170</span>
+            </div>
+            <div class="exp-track" role="progressbar" aria-label="Health Bar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
+              <div class="hp-fill" id="hudHpFill" style="width: 100%"></div>
+            </div>
+          </div>
+
+          <div class="hud-bar-item">
+            <div class="hud-level-row">
+              <span class="hud-bar-label mp-label">MP</span>
+              <span class="hud-exp-text tabular-nums" id="hudMpText">80 / 80</span>
+            </div>
+            <div class="exp-track" role="progressbar" aria-label="Mana Bar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
+              <div class="mp-fill" id="hudMpFill" style="width: 100%"></div>
+            </div>
+          </div>
+
+          <div class="hud-bar-item">
+            <div class="hud-level-row">
+              <span class="hud-bar-label exp-label">EXP</span>
+              <span class="hud-exp-text tabular-nums" id="hudExpText">0 / 110 (0%)</span>
+            </div>
+            <div class="exp-track" role="progressbar" aria-label="Experience Progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+              <div class="exp-fill" id="hudExpFill" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hud-currency-zone">
+          <div class="currency-item">
+            <span class="currency-label">Coins</span>
+            <span class="currency-value coin-text tabular-nums" id="hudCoins">0</span>
+          </div>
+          <span class="meta-sep" aria-hidden="true">/</span>
+          <div class="currency-item">
+            <span class="currency-label">Crystals</span>
+            <span class="currency-value crystal-text tabular-nums" id="hudCrystals">0</span>
+          </div>
+          <span class="meta-sep" aria-hidden="true">/</span>
+          <div class="currency-item">
+            <span class="currency-label">Stone</span>
+            <span class="currency-value stone-text tabular-nums" id="hudStones">0</span>
+          </div>
+          <span class="meta-sep" aria-hidden="true">/</span>
+          <div class="currency-item">
+            <span class="currency-label">Shards</span>
+            <span class="currency-value shard-text tabular-nums" id="hudShards">0</span>
+          </div>
+        </div>
+
+        <div class="hud-actions-zone">
+          <button type="button" id="btnOpenTalents" class="btn btn-secondary btn-compact">
+            Talent (0)
+          </button>
+          <button type="button" id="btnOpenRebirth" class="btn btn-crystal btn-compact">
+            จุติ (Rebirth)
+          </button>
+          <button type="button" id="btnToggleAudio" class="btn btn-secondary btn-compact" aria-pressed="false">
+            เสียง: เปิด
+          </button>
+          <label class="pot-label" for="selShakePct">
+            สั่นจอ:
+            <select id="selShakePct" class="mini-select" aria-label="ระดับการสั่นหน้าจอ">
+              <option value="0">0% (ปิด)</option>
+              <option value="25">25% (เบามาก)</option>
+              <option value="50" selected>50% (ปานกลาง)</option>
+              <option value="100">100% (เต็มที่)</option>
+            </select>
+          </label>
+          <button type="button" id="btnOpenReset" class="btn btn-danger-ghost btn-compact">
+            รีเซ็ต
+          </button>
+        </div>
+      </header>
+
+      <main class="main-grid">
+        <section class="stage-column" aria-label="Battlefield, 4-Slot Skill Deck, Auto-Potion, Quests, and Combat Log">
+          <div class="canvas-panel">
+            <div class="canvas-header">
+              <div class="stage-title-group">
+                <h1 class="stage-map-name" id="stageMapName">โซน 1: หุบเขาหมอกจาง · ด่าน 1/100</h1>
+                <span class="stage-meta-inline tabular-nums" id="stageWaveMeta">ล่าแล้ว 0 ตัว · ผ่านสูงสุด 1/100</span>
+              </div>
+              <div class="stage-controls-group">
+                <button type="button" id="btnToggleAutoPush" class="btn btn-auto-on btn-compact" aria-pressed="true">
+                  ไต่ด่าน: ON
+                </button>
+                <button type="button" id="btnSummonBoss" class="btn btn-boss btn-compact">
+                  เรียกบอสด่าน
+                </button>
+                <button type="button" id="btnManualAttack" class="btn btn-secondary btn-compact">
+                  โจมตี (Space)
+                </button>
+                <button type="button" id="btnToggleAutoHunt" class="btn btn-auto-on btn-compact" aria-pressed="true">
+                  Auto-Hunt: ON
+                </button>
+              </div>
+            </div>
+
+            <div class="canvas-frame">
+              <canvas id="gameCanvas" width="800" height="440"></canvas>
+            </div>
+
+            <!-- 4-Slot Build-Diverse Skill Deck & Runes -->
+            <div class="skill-deck-wrap">
+              <div class="skill-bar-4grid" aria-label="4-Slot Skill Deck">
+                <button type="button" id="btnSkill1" class="skill-slot-btn" data-skill-slot="0">
+                  <div class="skill-slot-top">
+                    <span class="skill-hotkey">1</span>
+                    <span class="skill-name" id="skill1Name">Soul Slash</span>
+                    <span class="skill-cd tabular-nums" id="skill1Cd">พร้อม</span>
+                  </div>
+                  <div class="skill-slot-sub" id="skill1Desc">MP 12 · รูน: ปกติ</div>
+                </button>
+
+                <button type="button" id="btnSkill2" class="skill-slot-btn" data-skill-slot="1">
+                  <div class="skill-slot-top">
+                    <span class="skill-hotkey">2</span>
+                    <span class="skill-name" id="skill2Name">Soul Mend</span>
+                    <span class="skill-cd tabular-nums" id="skill2Cd">พร้อม</span>
+                  </div>
+                  <div class="skill-slot-sub" id="skill2Desc">MP 16 · รูน: ปกติ</div>
+                </button>
+
+                <button type="button" id="btnSkill3" class="skill-slot-btn" data-skill-slot="2">
+                  <div class="skill-slot-top">
+                    <span class="skill-hotkey">3</span>
+                    <span class="skill-name" id="skill3Name">ว่าง</span>
+                    <span class="skill-cd tabular-nums" id="skill3Cd">-</span>
+                  </div>
+                  <div class="skill-slot-sub" id="skill3Desc">คลิกจัด Deck เพื่อใส่สกิล</div>
+                </button>
+
+                <button type="button" id="btnSkill4" class="skill-slot-btn" data-skill-slot="3">
+                  <div class="skill-slot-top">
+                    <span class="skill-hotkey">4</span>
+                    <span class="skill-name" id="skill4Name">ว่าง</span>
+                    <span class="skill-cd tabular-nums" id="skill4Cd">-</span>
+                  </div>
+                  <div class="skill-slot-sub" id="skill4Desc">คลิกจัด Deck เพื่อใส่สกิล</div>
+                </button>
+              </div>
+
+              <div class="skill-deck-actions">
+                <button type="button" id="btnOpenSkillDeck" class="btn btn-primary btn-compact">
+                  จัด Skill Deck &amp; รูน
+                </button>
+                <button type="button" id="btnToggleAutoSkill" class="btn btn-auto-on btn-compact" aria-pressed="true">
+                  Auto-Skill: ON
+                </button>
+                <div class="auto-pot-inline">
+                  <label class="pot-label">Auto HP:
+                    <select id="selAutoHp" class="mini-select">
+                      <option value="0">ปิด</option>
+                      <option value="30">30%</option>
+                      <option value="50" selected>50%</option>
+                      <option value="70">70%</option>
+                    </select>
+                  </label>
+                  <label class="pot-label">Auto MP:
+                    <select id="selAutoMp" class="mini-select">
+                      <option value="0">ปิด</option>
+                      <option value="25" selected>25%</option>
+                      <option value="45">45%</option>
+                    </select>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <div class="controls-hint-row">
+              <span>เดิน: W A S D / ลูกศร / คลิกพื้น · โจมตี: Spacebar · สกิล: ปุ่ม 1–4 · โหมด: <strong id="stageModeText">Auto-Hunt</strong> · ขุดแร่: <strong id="stageMiningBadge">ปิดอยู่</strong></span>
+            </div>
+
+            <!-- Quest Tracker Box -->
+            <div class="quest-tracker-box" id="questTrackerBox">
+              <div class="quest-main">
+                <div class="quest-title-line">
+                  <span class="quest-kicker">ภารกิจปัจจุบัน:</span>
+                  <strong class="quest-title" id="questTitleText">กำจัดมอนสเตอร์ 20 ตัว</strong>
+                  <span class="quest-progress tabular-nums" id="questProgressText">0 / 20</span>
+                </div>
+                <div class="quest-reward-line tabular-nums" id="questRewardText">
+                  รางวัล: 420 Soul Coins · 3 Soul Stone · 40 Aether Crystals
+                </div>
+              </div>
+              <button type="button" id="btnClaimQuest" class="btn btn-primary btn-compact" disabled>รับรางวัล</button>
+            </div>
+
+            <div class="stage-footer-strip">
+              <div class="pity-block">
+                <div class="pity-row">
+                  <span class="pity-label">การันตีการ์ด (Card Pity)</span>
+                  <span class="pity-count tabular-nums" id="cardPityText">0 / 30</span>
+                </div>
+                <div class="mini-track">
+                  <div class="mini-fill pity-card-fill" id="cardPityFill" style="width: 0%"></div>
+                </div>
+              </div>
+              <div class="pity-block">
+                <div class="pity-row">
+                  <span class="pity-label">การันตี Soul Stone (Stone Pity)</span>
+                  <span class="pity-count tabular-nums" id="stonePityText">0 / 12</span>
+                </div>
+                <div class="mini-track">
+                  <div class="mini-fill pity-stone-fill" id="stonePityFill" style="width: 0%"></div>
+                </div>
+              </div>
+              <div class="buff-strip" id="activeBuffStrip">ไม่มีบัฟยา</div>
+            </div>
+          </div>
+
+          <section class="log-panel" aria-label="Combat and Loot Log">
+            <div class="panel-header-row">
+              <h2 class="panel-title">บันทึกการล่าวิญญาณ คราฟต์ และการไต่ด่าน</h2>
+              <button type="button" id="btnClearLog" class="btn-text-link">ล้างบันทึก</button>
+            </div>
+            <div class="log-feed" id="combatLog" aria-live="polite"></div>
+          </section>
+        </section>
+
+        <aside class="control-column" aria-label="Status, Equipment, Forge, Life Skills, Abyss Tower, Bag, and Shop">
+          <div class="tab-bar" role="tablist" aria-label="Control Tabs">
+            <button type="button" role="tab" class="tab-btn active" data-tab="tabStatus" aria-selected="true">
+              Status &amp; 600 ด่าน
+            </button>
+            <button type="button" role="tab" class="tab-btn" data-tab="tabEquip" aria-selected="false">
+              Equip
+            </button>
+            <button type="button" role="tab" class="tab-btn" data-tab="tabForge" aria-selected="false">
+              Forge
+            </button>
+            <button type="button" role="tab" class="tab-btn" data-tab="tabLife" aria-selected="false">
+              Life &amp; Craft
+            </button>
+            <button type="button" role="tab" class="tab-btn" data-tab="tabTower" aria-selected="false">
+              Abyss Tower
+            </button>
+            <button type="button" role="tab" class="tab-btn" data-tab="tabBag" aria-selected="false">
+              Bag &amp; Bestiary
+            </button>
+            <button type="button" role="tab" class="tab-btn" data-tab="tabShop" aria-selected="false">
+              Shop
+            </button>
+          </div>
+
+          <div class="tab-content-area">
+            <!-- Tab 1: Status & 6 Zones x 100 Stages -->
+            <section id="tabStatus" class="tab-panel active" role="tabpanel">
+              <div class="section-block" id="classSummaryBox"></div>
+
+              <div class="section-divider"></div>
+
+              <div class="section-block">
+                <div class="section-head">
+                  <h2 class="section-title">ค่าพลังตัวละคร</h2>
+                  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                    <span class="section-sub tabular-nums" id="hpMpReadout">HP 170/170 · MP 80/80</span>
+                    <button type="button" id="btnOpenStatsModal" class="btn btn-secondary btn-xs">ดูรายละเอียดสเตตัสทั้งหมด</button>
+                  </div>
+                </div>
+                <div class="stats-grid" id="derivedStatsGrid"></div>
+              </div>
+
+              <div class="section-divider"></div>
+
+              <div class="section-block">
+                <div class="section-head">
+                  <h2 class="section-title">อัปเกรดสเตตัส (STR / AGI / DEX / INT / LUK)</h2>
+                  <span class="stat-points-readout tabular-nums" id="statPointsReadout">แต้มคงเหลือ: 0</span>
+                </div>
+                <div class="stat-allocator-list" id="statAllocatorList"></div>
+              </div>
+
+              <div class="section-divider"></div>
+
+              <div class="section-block">
+                <div class="section-head">
+                  <h2 class="section-title">เลือกโซน &amp; ด่านย่อย (6 โซน x 100 ด่าน = 600 ด่าน)</h2>
+                  <span class="section-sub">บอสประจำด่านที่ 10, 20... 100</span>
+                </div>
+                <div class="stage-jump-bar" id="stageJumpBar"></div>
+                <div class="map-list" id="mapSelectorList"></div>
+              </div>
+            </section>
+
+            <!-- Tab 2: Equipment & Sockets -->
+            <section id="tabEquip" class="tab-panel" role="tabpanel" hidden>
+              <div class="section-block">
+                <div class="section-head">
+                  <h2 class="section-title">อุปกรณ์ที่สวมใส่ (คลิกช่องเพื่อกรองคลัง)</h2>
+                  <span class="section-sub tabular-nums" id="equipPunchReadout">Socket Punch: 0 ชิ้น</span>
+                </div>
+                <div class="equip-slots-grid" id="equippedSlotsGrid"></div>
+                <div id="activeSetBonusesBox"></div>
+              </div>
+
+              <div class="section-divider"></div>
+
+              <div class="section-block">
+                <div class="section-head">
+                  <h2 class="section-title">ตั้งค่า Auto-Sell ขยะตามความแรร์</h2>
+                  <span class="section-sub">ขายอัตโนมัติเมื่อดรอป</span>
+                </div>
+                <div class="auto-loot-grid" id="autoLootSettings"></div>
+              </div>
+
+              <div class="section-divider"></div>
+
+              <div class="section-block">
+                <div class="section-head">
+                  <h2 class="section-title">คลังอุปกรณ์ที่ดรอปได้</h2>
+                  <span class="section-sub tabular-nums" id="equipBagSummary">0 ชิ้น</span>
+                </div>
+                <div class="bag-actions-bar" id="bagFilterButtons">
+                  <button type="button" class="btn btn-primary btn-xs" data-bag-filter="all">ทั้งหมด</button>
+                  <button type="button" class="btn btn-secondary btn-xs" data-bag-filter="weapon">อาวุธ</button>
+                  <button type="button" class="btn btn-secondary btn-xs" data-bag-filter="armor">เกราะ</button>
+                  <button type="button" class="btn btn-secondary btn-xs" data-bag-filter="boots">รองเท้า</button>
+                  <button type="button" class="btn btn-secondary btn-xs" data-bag-filter="ring">แหวน</button>
+                </div>
+                <div class="bag-actions-bar" style="align-items:center;">
+                  <select id="selBagSort" class="mini-select" style="flex:1 1 200px;min-height:32px;" aria-label="เรียงลำดับอุปกรณ์">
+                    <option value="rarity_desc">เรียงตามความแรร์ (สูง -> ต่ำ)</option>
+                    <option value="rarity_asc">เรียงตามความแรร์ (ต่ำ -> สูง)</option>
+                    <option value="atk_matk">เรียงตามค่า ATK / MATK สูงสุด</option>
+                    <option value="def_hp">เรียงตามค่า DEF / Max HP สูงสุด</option>
+                    <option value="crit">เรียงตามค่า CRIT Rate / CRIT DMG สูงสุด</option>
+                    <option value="agi_speed">เรียงตามค่า AGI / Move Speed สูงสุด</option>
+                    <option value="dex_int_luk">เรียงตามค่า DEX / INT / LUK สูงสุด</option>
+                  </select>
+                  <button type="button" id="btnAutoEquipBest" class="btn btn-crystal btn-compact">สวมใส่ของดีสุดอัตโนมัติ</button>
+                </div>
+                <div class="bag-actions-bar">
+                  <button type="button" id="btnAutoSellJunk" class="btn btn-primary btn-compact">ขาย Common ทั้งหมด</button>
+                  <button type="button" id="btnSalvageExtra" class="btn btn-secondary btn-compact">ย่อย Common/Rare ที่ไม่ได้ใส่</button>
+                </div>
+                <div class="inventory-list" id="equipmentBagList"></div>
+              </div>
+            </section>
+
+            <!-- Tab 3: Forge -->
+            <section id="tabForge" class="tab-panel" role="tabpanel" hidden>
+              <div class="section-block" id="forgePanelContent"></div>
+            </section>
+
+            <!-- Tab 4: Life Skills & Crafting -->
+            <section id="tabLife" class="tab-panel" role="tabpanel" hidden>
+              <div class="section-block" id="miningPanelContent"></div>
+
+              <div class="section-divider"></div>
+
+              <div class="section-block">
+                <div class="section-head">
+                  <h2 class="section-title">หลอมสร้างอุปกรณ์ &amp; Socket Punch (Smithing)</h2>
+                  <span class="section-sub">ใช้แร่ที่ขุดได้ + Soul Coins</span>
+                </div>
+                <div class="inventory-list" id="craftingRecipesList"></div>
+              </div>
+            </section>
+
+            <!-- Tab 5: Endless Abyss Tower -->
+            <section id="tabTower" class="tab-panel" role="tabpanel" hidden>
+              <div class="section-block" id="towerPanelContent"></div>
+            </section>
+
+            <!-- Tab 6: Bag, Cards & Bestiary -->
+            <section id="tabBag" class="tab-panel" role="tabpanel" hidden>
+              <div class="section-block">
+                <div class="section-head">
+                  <h2 class="section-title">ไอเทมใช้งาน &amp; ยาฟื้นฟู (Auto-Potion)</h2>
+                  <span class="section-sub tabular-nums">Soul Stone: <strong class="stone-text" id="bagStoneCount">0</strong> ก้อน</span>
+                </div>
+                <div class="inventory-list" id="consumablesList"></div>
+              </div>
+
+              <div class="section-divider"></div>
+
+              <div class="section-block">
+                <div class="section-head">
+                  <h2 class="section-title">การ์ดมอนสเตอร์ที่สวมใส่ (<span id="equippedCardCount">0</span>/3)</h2>
+                  <span class="section-sub">หรือฝังลงรูอาวุธ/ชุดเกราะได้อีก</span>
+                </div>
+                <div class="equipped-cards-row" id="equippedCardsRow"></div>
+              </div>
+
+              <div class="section-divider"></div>
+
+              <div class="section-block">
+                <div class="section-head">
+                  <h2 class="section-title">อัลบั้มการ์ดมอนสเตอร์</h2>
+                  <span class="section-sub tabular-nums" id="cardAlbumSummary">0 / 16 แบบ</span>
+                </div>
+                <div class="card-album-list" id="cardAlbumList"></div>
+              </div>
+
+              <div class="section-divider"></div>
+
+              <div class="section-block">
+                <div class="section-head">
+                  <h2 class="section-title">สารานุกรมมอนสเตอร์ &amp; ความเชี่ยวชาญ (Bestiary)</h2>
+                  <span class="section-sub tabular-nums" id="bestiarySummaryText">Mastery Bonuses</span>
+                </div>
+                <div class="card-album-list" id="bestiaryList"></div>
+              </div>
+            </section>
+
+            <!-- Tab 7: Crystal Shop -->
+            <section id="tabShop" class="tab-panel" role="tabpanel" hidden>
+              <div class="section-block">
+                <div class="section-head">
+                  <h2 class="section-title">เติม Aether Crystals (โหมดทดสอบฟรี)</h2>
+                  <span class="section-sub tabular-nums">คงเหลือ: <strong class="crystal-text" id="shopCrystalBalance">0</strong> Crystals</span>
+                </div>
+                <div class="topup-grid" id="crystalTopupGrid"></div>
+              </div>
+
+              <div class="section-divider"></div>
+
+              <div class="section-block">
+                <div class="section-head">
+                  <h2 class="section-title">แพ็กเกจไอเทม &amp; ยาคูณ EXP</h2>
+                  <span class="section-sub">ใช้ Aether Crystals ซื้อได้ทันที</span>
+                </div>
+                <div class="shop-list" id="shopItemsList"></div>
+              </div>
+            </section>
+          </div>
+        </aside>
+      </main>
+    </div>
+
+    <!-- ปุ่มลับ Admin Panel มุมล่างขวา -->
+    <button type="button" id="btnSecretAdmin" class="secret-admin-btn" title="Admin Panel">DEV</button>
+
+    <!-- Gender Selection Modal -->
+    <div class="modal-backdrop" id="genderModal" hidden role="dialog" aria-modal="true" aria-labelledby="genderModalTitle">
+      <div class="modal-card modal-card-wide">
+        <div class="modal-header">
+          <h2 id="genderModalTitle" class="modal-title">เลือกเพศตัวละคร (Character Gender)</h2>
+          <span class="modal-sub">ชุดเกราะ ทรงผม และรายละเอียดอนิเมะบนฉากจะปรับตามเพศและอาชีพของคุณโดยอัตโนมัติ</span>
+        </div>
+        <div class="gender-choices-grid">
+          <div class="class-choice-card">
+            <div>
+              <div class="class-choice-title" style="color: #38bdf8">ชาย (Male Hero)</div>
+              <p class="class-choice-desc" style="margin-top: 6px;">ทรงผมอนิเมะตั้งเท่ โครงไหล่เกราะสง่างาม และผ้าคลุมนักรบ</p>
+            </div>
+            <button type="button" class="btn btn-primary" data-pick-gender="male">เลือกตัวละครชาย (♂)</button>
+          </div>
+          <div class="class-choice-card">
+            <div>
+              <div class="class-choice-title" style="color: #f472b6">หญิง (Female Heroine)</div>
+              <p class="class-choice-desc" style="margin-top: 6px;">ทรงผมทวินเทลยาวพลิ้วพร้อมริบบิ้น ชุดเกราะและกระโปรงรบสไตล์อนิเมะ</p>
+            </div>
+            <button type="button" class="btn btn-crystal" data-pick-gender="female">เลือกตัวละครหญิง (♀)</button>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" id="btnCloseGenderModal" class="btn btn-secondary">ปิดหน้าต่าง</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Detailed Stats Breakdown Modal -->
+    <div class="modal-backdrop" id="statsDetailModal" hidden role="dialog" aria-modal="true" aria-labelledby="statsDetailModalTitle">
+      <div class="modal-card modal-card-wide">
+        <div class="modal-header">
+          <h2 id="statsDetailModalTitle" class="modal-title">รายละเอียดค่าสถานะทั้งหมด (Stats Breakdown)</h2>
+          <span class="modal-sub">แสดงที่มาของสเตตัสและตัวคูณทั้งหมดแยกตามแหล่งที่มาอย่างละเอียด</span>
+        </div>
+        <div class="modal-body" id="statsDetailModalBody"></div>
+        <div class="modal-footer">
+          <button type="button" id="btnCloseStatsModal" class="btn btn-secondary">ปิดหน้าต่าง</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Class Advancement Modal (Tier 1 Lv.10 & Tier 2 Lv.35) -->
+    <div class="modal-backdrop" id="classModal" hidden role="dialog" aria-modal="true" aria-labelledby="classModalTitle">
+      <div class="modal-card modal-card-wide">
+        <div class="modal-header">
+          <h2 id="classModalTitle" class="modal-title">เปลี่ยนอาชีพ (Class Advancement)</h2>
+          <span class="modal-sub" id="classModalSub">เลือกสายอาชีพที่ต้องการเพื่อปลดล็อกชุดประจำอาชีพและสกิลระดับสูง</span>
+        </div>
+        <div class="class-choices-grid" id="classChoicesGrid"></div>
+        <div class="modal-footer">
+          <button type="button" id="btnCloseClassModal" class="btn btn-secondary">ปิดหน้าต่าง</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4-Slot Skill Deck & Rune Customizer Modal -->
+    <div class="modal-backdrop" id="skillDeckModal" hidden role="dialog" aria-modal="true" aria-labelledby="skillDeckModalTitle">
+      <div class="modal-card modal-card-wide">
+        <div class="modal-header">
+          <h2 id="skillDeckModalTitle" class="modal-title">จัด Skill Deck (4 ช่อง) &amp; ติดตั้งรูนสกิล</h2>
+          <span class="modal-sub">เลือกสกิลที่ปลดล็อกแล้วมาใส่ช่อง 1–4 และเลือก 1 ใน 3 รูนเพื่อดัดแปลงรูปแบบสกิลได้อย่างอิสระ</span>
+        </div>
+        <div class="modal-body" id="skillDeckModalBody"></div>
+        <div class="modal-footer">
+          <button type="button" id="btnCloseSkillDeckModal" class="btn btn-primary">บันทึกและปิด</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Deep Talent Tree Modal (Max 50 Ranks + Keystones) -->
+    <div class="modal-backdrop" id="talentModal" hidden role="dialog" aria-modal="true" aria-labelledby="talentModalTitle">
+      <div class="modal-card modal-card-wide">
+        <div class="modal-header modal-header-row">
+          <div>
+            <h2 id="talentModalTitle" class="modal-title">ผังพรสวรรค์ระดับลึก (Deep Talent Tree)</h2>
+            <span class="modal-sub" id="talentPointsBadge">แต้ม Talent คงเหลือ: 0 (ได้ทุกๆ 5 เลเวล &amp; บอสใหญ่)</span>
+          </div>
+          <button type="button" id="btnResetTalents" class="btn btn-danger-ghost btn-compact">รีเซ็ต Talent (ฟรี)</button>
+        </div>
+        <div class="modal-body">
+          <h3 class="section-title">โหนดพื้นฐาน (อัปได้สูงสุด Lv.50 ต่อโหนด)</h3>
+          <div class="talent-grid" id="talentBasicGrid"></div>
+          <div class="section-divider" style="margin: 8px 0;"></div>
+          <h3 class="section-title" style="color: var(--accent-crystal)">โหนดใหญ่พิเศษ (Keystone Nodes — เปลี่ยนกลไกการเล่น)</h3>
+          <div class="talent-grid" id="talentKeystoneGrid"></div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" id="btnCloseTalentModal" class="btn btn-secondary">ปิดหน้าต่าง</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Rebirth / Ascension Modal -->
+    <div class="modal-backdrop" id="rebirthModal" hidden role="dialog" aria-modal="true" aria-labelledby="rebirthModalTitle">
+      <div class="modal-card modal-card-wide">
+        <div class="modal-header">
+          <h2 id="rebirthModalTitle" class="modal-title" style="color: var(--accent-crystal)">ระบบจุติ / ย้อนเวลาสืบทอดพลัง (Rebirth)</h2>
+          <span class="modal-sub">ปลดล็อกที่ Lv.50+ · รีเซ็ต Lv, Soul Coins, ด่าน และอาชีพ แต่รับ Astral Shards อัปสกิลมรดกถาวร!</span>
+        </div>
+        <div class="modal-body">
+          <div id="rebirthStatusBox"></div>
+          <div class="section-divider" style="margin: 8px 0;"></div>
+          <div class="inventory-list" id="rebirthUpgradesList"></div>
+        </div>
+        <div class="modal-footer modal-footer-split">
+          <button type="button" id="btnPerformRebirth" class="btn btn-crystal" disabled>จุติทันที (ต้อง Lv.50+)</button>
+          <button type="button" id="btnCloseRebirthModal" class="btn btn-secondary">ปิดหน้าต่าง</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Socket Card Picker Modal -->
+    <div class="modal-backdrop" id="socketModal" hidden role="dialog" aria-modal="true" aria-labelledby="socketModalTitle">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h2 id="socketModalTitle" class="modal-title">ติดตั้งการ์ดลงในรูอุปกรณ์</h2>
+          <span class="modal-sub" id="socketModalSub">เลือกการ์ดมอนสเตอร์ที่มีอยู่เพื่อฝังลงในรู</span>
+        </div>
+        <div class="inventory-list" id="socketCardPickerList"></div>
+        <div class="modal-footer">
+          <button type="button" id="btnCloseSocketModal" class="btn btn-secondary">ยกเลิก</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Offline Progress Modal -->
+    <div class="modal-backdrop" id="offlineModal" hidden role="dialog" aria-modal="true" aria-labelledby="offlineModalTitle">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h2 id="offlineModalTitle" class="modal-title">สรุปผลล่าวิญญาณระหว่างออฟไลน์</h2>
+          <span class="modal-sub tabular-nums" id="offlineDurationText">ออฟไลน์นาน 0 นาที</span>
+        </div>
+        <div class="modal-body" id="offlineSummaryBody"></div>
+        <div class="modal-footer">
+          <button type="button" id="btnClaimOffline" class="btn btn-primary">รับรางวัลทั้งหมด</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Reset Save Modal -->
+    <div class="modal-backdrop" id="resetModal" hidden role="dialog" aria-modal="true" aria-labelledby="resetModalTitle">
+      <div class="modal-card modal-card-narrow">
+        <div class="modal-header">
+          <h2 id="resetModalTitle" class="modal-title">ยืนยันการรีเซ็ตข้อมูลเซฟ</h2>
+        </div>
+        <div class="modal-body">
+          <p class="modal-copy">
+            ข้อมูลอัศวิน เพศ อาชีพ เลเวล อุปกรณ์ แร่ หอคอย การจุติ การ์ด และสกุลเงินทั้งหมดจะถูกลบและเริ่มใหม่จาก Lv.1 ทันที
+          </p>
+        </div>
+        <div class="modal-footer modal-footer-split">
+          <button type="button" id="btnCancelReset" class="btn btn-secondary">ยกเลิก</button>
+          <button type="button" id="btnConfirmReset" class="btn btn-danger">ยืนยันรีเซ็ตเซฟ</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Admin Passcode Modal -->
+    <div class="modal-backdrop" id="adminLoginModal" hidden role="dialog" aria-modal="true" aria-labelledby="adminLoginModalTitle">
+      <div class="modal-card modal-card-narrow">
+        <div class="modal-header">
+          <h2 id="adminLoginModalTitle" class="modal-title">เข้าสู่โหมดผู้สร้าง (Admin Panel)</h2>
+          <span class="modal-sub">กรอกรหัสลับผู้พัฒนาเพื่อเปิดหน้าต่างเสกทรัพยากรและอัปโหลด Sprite</span>
+        </div>
+        <form id="adminLoginForm" class="modal-body">
+          <label for="adminPassInput" class="input-label">รหัสลับ (Passcode)</label>
+          <input type="password" id="adminPassInput" class="text-input" autocomplete="off" placeholder="กรอกรหัสผ่าน..." required />
+          <p class="input-error" id="adminLoginError" hidden>รหัสผ่านไม่ถูกต้อง กรุณาลองใหม่อีกครั้ง</p>
+          <div class="modal-footer modal-footer-split">
+            <button type="button" id="btnCancelAdminLogin" class="btn btn-secondary">ยกเลิก</button>
+            <button type="submit" class="btn btn-primary">ปลดล็อก</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Unlocked Admin Panel Modal -->
+    <div class="modal-backdrop" id="adminPanelModal" hidden role="dialog" aria-modal="true" aria-labelledby="adminPanelTitle">
+      <div class="modal-card modal-card-wide">
+        <div class="modal-header modal-header-row">
+          <div>
+            <h2 id="adminPanelTitle" class="modal-title" style="color: var(--accent-crystal)">Admin Control Panel &amp; Sprite Chroma-Key</h2>
+            <span class="modal-sub">เสกเลเวล เปลี่ยนเพศ/อาชีพ ปลดล็อก 600 ด่าน และอัปโหลด .png (ตัดพื้นเขียว #00FF00)</span>
+          </div>
+          <button type="button" id="btnLockAdmin" class="btn btn-danger-ghost btn-compact">ล็อกและปิด</button>
+        </div>
+        <div class="modal-body" id="adminPanelBody"></div>
+        <div class="modal-footer">
+          <button type="button" id="btnCloseAdminModal" class="btn btn-secondary">ซ่อนหน้าต่าง (คงสิทธิ์แอดมิน)</button>
+        </div>
+      </div>
+    </div>
+
+    <script src="data.js"></script>
+    <script src="game.js"></script>
+  </body>
+</html>
